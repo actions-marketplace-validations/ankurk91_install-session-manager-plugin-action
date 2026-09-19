@@ -74,7 +74,14 @@ detect_package_manager() {
 install_plugin() {
   echo "Installing plugin with $PACKAGE_MANAGER..."
   if [ "$PACKAGE_MANAGER" = "apt-get" ]; then
-    sudo apt-get install -qq -y --no-install-recommends "./${INSTALLER}"
+    # --force-unsafe-io skips the fsync dance dpkg does to survive a crash
+    # mid-install, which a throwaway CI runner does not need.
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+      --no-install-recommends \
+      -o Dpkg::Use-Pty=0 \
+      -o Dpkg::Lock::Timeout=60 \
+      -o Dpkg::Options::=--force-unsafe-io \
+      "./${INSTALLER}"
   else
     # dnf and yum agree on these flags, and both treat an argument containing a
     # slash as a local file rather than a repository package name.
