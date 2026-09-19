@@ -7,10 +7,10 @@ GitHub Action to install the Session Manager plugin for the AWS CLI.
 
 ### Features
 
-* Caches and restores the downloaded installer, keyed on the resolved version
-* Installs the latest release, or a version that you pin
-* Tested on GitHub Actions and [Gitea Actions](https://docs.gitea.com/usage/actions/)
-* Tested on Ubuntu and Amazon Linux 2023 runners (`x86_64` and `arm64`)
+* Caches the downloaded installer, keyed on the version
+* Installs the latest release, or a version you pick
+* Works on GitHub Actions and [Gitea Actions](https://docs.gitea.com/usage/actions/)
+* Works on Ubuntu and Amazon Linux 2023 runners (`x86_64` and `arm64`)
 
 ### Usage
 
@@ -38,21 +38,20 @@ jobs:
 
 | Name      | Required | Default  | Description                                                  |
 |-----------|----------|----------|--------------------------------------------------------------|
-| `cache`   | No       | `true`   | Whether to cache the downloaded installer                    |
-| `version` | No       | `latest` | The version to install, for example `1.2.835.0`, or `latest` |
+| `cache`   | No       | `true`   | Cache the downloaded installer                               |
+| `version` | No       | `latest` | Version to install, for example `1.2.835.0`, or `latest`     |
 
-With the default of `latest`, the action resolves the current version on every
-run and includes it in the cache key, so that a new upstream release is picked
-up rather than being masked by an older cache entry. Pin `version` instead to
-keep a deployment pipeline on a known plugin build.
+On `latest`, the action looks up the current version on every run and puts it in
+the cache key, so a new release is not hidden by an old cache entry. Set
+`version` to keep your pipeline on a fixed build.
 
 ### Requirements
 
 > [!IMPORTANT]
-> This action assumes that the AWS CLI is already installed on your runner.
+> This action expects the AWS CLI to be already installed on your runner.
 
 > [!NOTE]
-> This action runs Bash scripts and requires `curl` to be installed on the runner.
+> This action runs Bash scripts and needs `curl` on the runner.
 
 ### References
 
