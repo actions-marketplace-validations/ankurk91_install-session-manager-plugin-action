@@ -1,15 +1,16 @@
-# Install Session Manager plugin for the AWS CLI
+# Install the Session Manager plugin for the AWS CLI
 
 [![tests](https://github.com/ankurk91/install-session-manager-plugin-action/actions/workflows/tests.yaml/badge.svg)](https://github.com/ankurk91/install-session-manager-plugin-action/actions)
 [![lint](https://github.com/ankurk91/install-session-manager-plugin-action/actions/workflows/lint.yaml/badge.svg)](https://github.com/ankurk91/install-session-manager-plugin-action/actions)
 
-GitHub action to install Session Manager plugin for the AWS CLI
+GitHub Action to install the Session Manager plugin for the AWS CLI.
 
 ### Features
 
-* Cache and restore the downloaded binary
-* Tested on GitHub and Gitea Actions
-* Tested on Ubuntu and Amazon Linux 3 runners (`X86_64` and `arm64`)
+* Caches the downloaded installer, keyed on the version
+* Installs the latest release, or a version you pick
+* Works on GitHub Actions and [Gitea Actions](https://docs.gitea.com/usage/actions/)
+* Works on Ubuntu and Amazon Linux 2023 runners (`x86_64` and `arm64`)
 
 ### Usage
 
@@ -23,10 +24,11 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Install Session manager plugin
+      - name: Install the Session Manager plugin
         uses: ankurk91/install-session-manager-plugin-action@v1
         with:
-          cache: true # or set to false, true by default
+          cache: true # optional, defaults to true
+          version: latest # optional, defaults to latest
 
       - name: Start session
         run: aws ssm start-session --target instance-id
@@ -34,22 +36,27 @@ jobs:
 
 ### Input options
 
-| Name    | Required | Default | Description                               |
-|---------|----------|---------|-------------------------------------------|
-| `cache` | No       | `true`  | Whether to cache the downloaded installer |
+| Name      | Required | Default  | Description                                                  |
+|-----------|----------|----------|--------------------------------------------------------------|
+| `cache`   | No       | `true`   | Cache the downloaded installer                               |
+| `version` | No       | `latest` | Version to install, for example `1.2.835.0`, or `latest`     |
 
-### Must read
+On `latest`, the action looks up the current version on every run and puts it in
+the cache key, so a new release is not hidden by an old cache entry. Set
+`version` to keep your pipeline on a fixed build.
+
+### Requirements
 
 > [!IMPORTANT]
-> This action assumes that your runner has AWS CLI preinstalled.
+> This action expects the AWS CLI to be already installed on your runner.
 
 > [!NOTE]
-> This action uses bash scripts and requires `curl` to be preinstalled.
+> This action runs Bash scripts and needs `curl` on the runner.
 
-### Ref links
+### References
 
 * https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html
 
 ### License
 
-This repo is licensed under MIT [License](LICENSE.txt).
+This repository is licensed under the MIT [License](LICENSE.txt).
